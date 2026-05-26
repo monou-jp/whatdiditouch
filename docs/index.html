@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>wdt - What did I touch?</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --terminal-bg: #161b22;
+            --text-color: #c9d1d9;
+            --accent-color: #58a6ff;
+            --success-color: #3fb950;
+            --warning-color: #d29922;
+            --border-color: #30363d;
+            --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            padding: 4rem 0 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: var(--font-mono);
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin: 0;
+            letter-spacing: -1px;
+        }
+
+        h1::before { content: "> "; opacity: 0.5; }
+
+        .tagline {
+            font-size: 1.25rem;
+            color: #8b949e;
+            margin-top: 0.5rem;
+        }
+
+        h2 {
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            margin-top: 3rem;
+            color: var(--accent-color);
+        }
+
+        h2::before { content: "# "; opacity: 0.5; }
+
+        .terminal {
+            background-color: var(--terminal-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.5rem;
+            font-family: var(--font-mono);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+
+        .terminal::before {
+            content: "● ● ●";
+            position: absolute;
+            top: 0.5rem;
+            left: 0.75rem;
+            color: #30363d;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+        }
+
+        .command { color: var(--success-color); }
+        .output { color: var(--text-color); }
+        .prompt { color: var(--accent-color); font-weight: bold; }
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 1.2em;
+            background-color: var(--accent-color);
+            vertical-align: middle;
+            margin-left: 4px;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background-color: var(--terminal-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 6px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+        }
+
+        .feature-card h3 {
+            margin-top: 0;
+            color: var(--success-color);
+            font-family: var(--font-mono);
+        }
+
+        .options-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+        }
+
+        .options-table th, .options-table td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .options-table th { color: var(--accent-color); }
+
+        code {
+            font-family: var(--font-mono);
+            background-color: rgba(110, 118, 129, 0.4);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+        }
+
+        a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            padding: 4rem 0;
+            border-top: 1px solid var(--border-color);
+            color: #8b949e;
+            font-size: 0.875rem;
+        }
+
+        .highlight-star { color: var(--warning-color); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>wdt</h1>
+        <p class="tagline">What did I touch? - CLI tool for visualizing recent changes</p>
+    </header>
+
+    <section id="demo">
+        <div class="terminal">
+            <div class="output">
+                <span class="prompt">$</span> <span class="command">python wdt.py --since 2h --tree-style ascii</span><br>
+                whatdiditouch/<br>
+                ├── docs/<br>
+                │   └── index.html <span class="highlight-star">*</span><br>
+                ├── wdt.py <span class="highlight-star">*</span><br>
+                └── README.md<br>
+                <br>
+                <span class="prompt">$</span><span class="cursor"></span>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <h2>What is wdt?</h2>
+        <p>
+            <code>wdt</code> は、指定した期間内に変更されたファイルをツリー形式で表示するCLIツールです。
+        </p>
+        <p>
+            「さっきまで動いていたのに、何を変えたっけ？」「このプロジェクト、今日一日の成果をまとめたい」
+            そんな開発者の日常的な疑問に、シンプルなインターフェースで答えます。
+        </p>
+    </section>
+
+    <section id="features">
+        <h2>Features</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>🕒 Flexible Time</h3>
+                <p><code>2h</code>, <code>1d</code>, <code>30m</code>, <code>today</code> など、人間が直感的に理解できる形式で期間を指定可能です。</p>
+            </div>
+            <div class="feature-card">
+                <h3>🌳 Visual Tree</h3>
+                <p>ファイルシステムを再帰的に走査し、ディレクトリ構造を保ったまま視覚的に変更箇所をハイライトします。</p>
+            </div>
+            <div class="feature-card">
+                <h3>🚫 Smart Ignore</h3>
+                <p><code>.wdtignore</code> ファイルを使用して、不要な <code>node_modules</code> や <code>.git</code> ディレクトリをスキップします。</p>
+            </div>
+            <div class="feature-card">
+                <h3>📄 JSON Support</h3>
+                <p>結果を JSON 形式で出力できるため、他のツールやワークフローとの連携もスムーズです。</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="usage">
+        <h2>Usage</h2>
+        <p>基本的な使い方は非常にシンプルです。</p>
+        <div class="terminal">
+            <span class="prompt">$</span> <span class="command">python wdt.py</span> <span class="output"># 過去24時間の変更を表示</span><br>
+            <span class="prompt">$</span> <span class="command">python wdt.py -s today</span> <span class="output"># 今日の変更を表示</span><br>
+            <span class="prompt">$</span> <span class="command">python wdt.py -s 1h -t ascii</span> <span class="output"># 1時間以内の変更をASCIIツリーで表示</span>
+        </div>
+
+        <table class="options-table">
+            <thead>
+                <tr>
+                    <th>Option</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>-s, --since</code></td>
+                    <td>期間指定 (例: 2h, 1d, 30m, today)。デフォルトは 24h。</td>
+                </tr>
+                <tr>
+                    <td><code>-a, --show-all</code></td>
+                    <td>変更されていないファイルもツリーに含めて表示。</td>
+                </tr>
+                <tr>
+                    <td><code>-t, --tree-style</code></td>
+                    <td>ツリーのスタイル (simple, ascii)。</td>
+                </tr>
+                <tr>
+                    <td><code>-j, --json</code></td>
+                    <td>JSON 形式で出力。</td>
+                </tr>
+                <tr>
+                    <td><code>-i, --include-hidden</code></td>
+                    <td>隠しファイルを含める。</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="install">
+        <h2>Installation</h2>
+        <p>Python 3.6以上がインストールされていれば、依存関係なしですぐに使用できます。</p>
+        <div class="terminal">
+            <span class="prompt">$</span> <span class="command">git clone https://github.com/monou-jp/whatdiditouch.git</span><br>
+            <span class="prompt">$</span> <span class="command">cd whatdiditouch</span><br>
+            <span class="prompt">$</span> <span class="command">alias wdt='python $(pwd)/wdt.py'</span>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 monou-jp. Licensed under the <a href="LICENSE">BSD 3-Clause License</a>.</p>
+        <p><a href="https://github.com/monou-jp/whatdiditouch">Source Code on GitHub</a></p>
+    </footer>
+</div>
+
+</body>
+</html>
