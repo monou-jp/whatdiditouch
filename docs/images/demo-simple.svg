@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="359" height="404" viewBox="0 0 359 404" role="img" aria-label="wdt のデフォルト表示">
+<title>wdt のデフォルト表示</title>
+<rect width="359" height="404" rx="10" fill="#161b22" stroke="#30363d"/>
+<circle cx="20" cy="18" r="6" fill="#ff5f56"/><circle cx="40" cy="18" r="6" fill="#ffbd2e"/><circle cx="60" cy="18" r="6" fill="#27c93f"/>
+<g font-family="SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace" font-size="14" xml:space="preserve" style="white-space:pre">
+<text x="22" y="52"><tspan fill="#58a6ff" font-weight="bold">$</tspan> <tspan fill="#3fb950">wdt -g -s 3h</tspan></text>
+<text y="72"><tspan x="22.0" textLength="82.0" lengthAdjust="spacingAndGlyphs" fill="#58a6ff">my-webapp/</tspan></text>
+<text y="92"><tspan x="38.4" textLength="114.8" lengthAdjust="spacingAndGlyphs" fill="#3fb950">package.json *</tspan></text>
+<text y="112"><tspan x="38.4" textLength="32.8" lengthAdjust="spacingAndGlyphs" fill="#58a6ff">src/</tspan></text>
+<text y="132"><tspan x="54.8" textLength="73.8" lengthAdjust="spacingAndGlyphs" fill="#3fb950">App.tsx *</tspan></text>
+<text y="152"><tspan x="54.8" textLength="32.8" lengthAdjust="spacingAndGlyphs" fill="#58a6ff">api/</tspan></text>
+<text y="172"><tspan x="71.2" textLength="90.2" lengthAdjust="spacingAndGlyphs" fill="#3fb950">client.ts *</tspan></text>
+<text y="192"><tspan x="54.8" textLength="90.2" lengthAdjust="spacingAndGlyphs" fill="#58a6ff">components/</tspan></text>
+<text y="212"><tspan x="71.2" textLength="98.4" lengthAdjust="spacingAndGlyphs" fill="#3fb950">Header.tsx *</tspan></text>
+<text y="232"><tspan x="71.2" textLength="123.0" lengthAdjust="spacingAndGlyphs" fill="#3fb950">LoginForm.tsx *</tspan></text>
+<text y="252"><tspan x="54.8" textLength="57.4" lengthAdjust="spacingAndGlyphs" fill="#58a6ff">styles/</tspan></text>
+<text y="272"><tspan x="71.2" textLength="90.2" lengthAdjust="spacingAndGlyphs" fill="#3fb950">theme.css *</tspan></text>
+<text y="292"><tspan x="38.4" textLength="49.2" lengthAdjust="spacingAndGlyphs" fill="#58a6ff">tests/</tspan></text>
+<text y="312"><tspan x="54.8" textLength="164.0" lengthAdjust="spacingAndGlyphs" fill="#3fb950">LoginForm.test.tsx *</tspan></text>
+<text y="332"></text>
+<text y="352"><tspan x="22.0" textLength="311.6" lengthAdjust="spacingAndGlyphs" fill="#8b949e">7 files changed since 2026-12-23 09:16</tspan></text>
+</g>
+</svg>

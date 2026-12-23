@@ -4,11 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>wdt - What did I touch?</title>
+    <meta name="description" content="wdt は、最近変更したファイルをツリー形式で表示する Python 製 CLI ツールです。期間指定、.gitignore 互換の除外設定、フラット / JSON 出力に対応。">
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="wdt - What did I touch?">
+    <meta property="og:description" content="最近変更したファイルをツリーでひと目で。依存ライブラリなしの Python 製 CLI ツール。">
+    <meta property="og:url" content="https://monou-jp.github.io/whatdiditouch/">
+    <meta property="og:image" content="https://monou-jp.github.io/whatdiditouch/images/og.png">
+    <meta name="twitter:card" content="summary_large_image">
     <style>
         :root {
             --bg-color: #0d1117;
             --terminal-bg: #161b22;
             --text-color: #c9d1d9;
+            --muted: #8b949e;
             --accent-color: #58a6ff;
             --success-color: #3fb950;
             --warning-color: #d29922;
@@ -16,271 +25,406 @@
             --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
         }
 
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", Helvetica, Arial, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
-            line-height: 1.6;
+            line-height: 1.7;
             margin: 0;
-            padding: 0;
         }
 
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
+        .container { max-width: 960px; margin: 0 auto; padding: 0 1rem 2rem; }
 
-        header {
-            padding: 4rem 0 2rem;
-            text-align: center;
+        nav {
+            position: sticky; top: 0; z-index: 10;
+            background: rgba(13, 17, 23, 0.85);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+        }
+        nav .inner {
+            max-width: 960px; margin: 0 auto; padding: 0.6rem 1rem;
+            display: flex; gap: 1.1rem; align-items: center; overflow-x: auto; white-space: nowrap;
+            font-size: 0.9rem;
+        }
+        nav .brand { font-family: var(--font-mono); font-weight: bold; color: var(--accent-color); margin-right: auto; }
+        nav a { color: var(--muted); }
+        nav a:hover { color: var(--text-color); text-decoration: none; }
+
+        header.hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+            gap: 2rem;
+            align-items: center;
+            padding: 3.5rem 0 2rem;
+        }
+        @media (max-width: 760px) {
+            header.hero { grid-template-columns: 1fr; padding-top: 2rem; }
         }
 
         h1 {
             font-family: var(--font-mono);
-            font-size: 3rem;
+            font-size: 3.2rem;
             color: var(--accent-color);
             margin: 0;
             letter-spacing: -1px;
+            line-height: 1.1;
         }
-
         h1::before { content: "> "; opacity: 0.5; }
 
-        .tagline {
-            font-size: 1.25rem;
-            color: #8b949e;
-            margin-top: 0.5rem;
+        .tagline { font-size: 1.3rem; color: #e6edf3; margin: 0.75rem 0 0.25rem; font-weight: 600; }
+        .lead { color: var(--muted); margin: 0 0 1.25rem; }
+
+        .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+        .badge {
+            font-family: var(--font-mono); font-size: 0.75rem;
+            border: 1px solid var(--border-color); border-radius: 999px;
+            padding: 0.15rem 0.7rem; color: var(--muted);
         }
+        .badge.new { color: var(--success-color); border-color: rgba(63, 185, 80, 0.5); }
+
+        .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+        .btn {
+            display: inline-block; padding: 0.55rem 1.1rem; border-radius: 6px;
+            border: 1px solid var(--border-color); color: var(--text-color); font-weight: 600;
+        }
+        .btn.primary { background: #238636; border-color: #2ea043; color: #fff; }
+        .btn:hover { text-decoration: none; filter: brightness(1.15); }
+
+        .shot { width: 100%; height: auto; display: block; border-radius: 10px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55); }
 
         h2 {
             font-family: var(--font-mono);
             font-size: 1.5rem;
             border-bottom: 1px solid var(--border-color);
             padding-bottom: 0.5rem;
-            margin-top: 3rem;
+            margin-top: 3.5rem;
             color: var(--accent-color);
+            scroll-margin-top: 4rem;
         }
-
         h2::before { content: "# "; opacity: 0.5; }
+        h3 { color: #e6edf3; margin-bottom: 0.4rem; }
 
         .terminal {
             background-color: var(--terminal-bg);
             border: 1px solid var(--border-color);
             border-radius: 6px;
-            padding: 1.5rem;
-            font-family: var(--font-mono);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            position: relative;
-            margin: 2rem 0;
-            overflow-x: auto;
-        }
-
-        .terminal::before {
-            content: "● ● ●";
-            position: absolute;
-            top: 0.5rem;
-            left: 0.75rem;
-            color: #30363d;
-            font-size: 0.75rem;
-            letter-spacing: 2px;
-        }
-
-        .command { color: var(--success-color); }
-        .output { color: var(--text-color); }
-        .prompt { color: var(--accent-color); font-weight: bold; }
-        .cursor {
-            display: inline-block;
-            width: 8px;
-            height: 1.2em;
-            background-color: var(--accent-color);
-            vertical-align: middle;
-            margin-left: 4px;
-            animation: blink 1s step-end infinite;
-        }
-
-        @keyframes blink {
-            50% { opacity: 0; }
-        }
-
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .feature-card {
-            background-color: var(--terminal-bg);
-            border: 1px solid var(--border-color);
-            padding: 1.5rem;
-            border-radius: 6px;
-            transition: transform 0.2s, border-color 0.2s;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--accent-color);
-        }
-
-        .feature-card h3 {
-            margin-top: 0;
-            color: var(--success-color);
-            font-family: var(--font-mono);
-        }
-
-        .options-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 1rem 0;
+            padding: 2rem 1.25rem 1.25rem;
             font-family: var(--font-mono);
             font-size: 0.9rem;
+            position: relative;
+            margin: 1rem 0 1.5rem;
+            overflow-x: auto;
+            white-space: pre;
+            line-height: 1.6;
+        }
+        .terminal::before {
+            content: "● ● ●";
+            position: absolute; top: 0.4rem; left: 0.75rem;
+            color: #30363d; font-size: 0.75rem; letter-spacing: 2px;
+        }
+        .command { color: var(--success-color); }
+        .prompt { color: var(--accent-color); font-weight: bold; }
+        .comment { color: var(--muted); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .card {
+            background-color: var(--terminal-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.25rem;
+            border-radius: 8px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .card:hover { transform: translateY(-3px); border-color: var(--accent-color); }
+        .card h3 { margin-top: 0; color: var(--success-color); font-family: var(--font-mono); font-size: 1.05rem; }
+        .card p { margin: 0.4rem 0 0; }
+        .card .tag-new {
+            font-family: var(--font-mono); font-size: 0.7rem; color: #0d1117; background: var(--success-color);
+            border-radius: 4px; padding: 0.05rem 0.4rem; margin-left: 0.4rem; vertical-align: middle;
         }
 
-        .options-table th, .options-table td {
-            text-align: left;
-            padding: 0.75rem;
-            border-bottom: 1px solid var(--border-color);
+        .whatsnew {
+            border: 1px solid rgba(63, 185, 80, 0.45);
+            background: linear-gradient(135deg, rgba(35, 134, 54, 0.12), rgba(88, 166, 255, 0.06));
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
         }
+        .whatsnew ul { margin: 0.5rem 0 0; padding-left: 1.25rem; }
+        .whatsnew li { margin: 0.3rem 0; }
 
-        .options-table th { color: var(--accent-color); }
+        .example { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.5rem; align-items: start; margin: 2rem 0; }
+        .example.reverse { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+        .example.reverse .text { order: 2; }
+        @media (max-width: 760px) {
+            .example, .example.reverse { grid-template-columns: 1fr; }
+            .example.reverse .text { order: 0; }
+        }
+        .example h3 { margin-top: 0; }
+        .example .shot { width: auto; max-width: 100%; justify-self: center; }
+
+        .table-wrap { overflow-x: auto; margin: 1rem 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+        th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+        th { color: var(--accent-color); font-family: var(--font-mono); }
+        td:first-child { white-space: nowrap; }
 
         code {
             font-family: var(--font-mono);
-            background-color: rgba(110, 118, 129, 0.4);
-            padding: 0.2rem 0.4rem;
-            border-radius: 3px;
+            background-color: rgba(110, 118, 129, 0.3);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.88em;
         }
+        .terminal code { background: none; padding: 0; }
 
-        a {
-            color: var(--accent-color);
-            text-decoration: none;
-        }
+        a { color: var(--accent-color); text-decoration: none; }
+        a:hover { text-decoration: underline; }
 
-        a:hover {
-            text-decoration: underline;
-        }
+        .note { border-left: 3px solid var(--warning-color); padding: 0.25rem 0 0.25rem 1rem; color: var(--muted); }
 
         footer {
             text-align: center;
-            padding: 4rem 0;
+            padding: 3rem 0;
+            margin-top: 4rem;
             border-top: 1px solid var(--border-color);
-            color: #8b949e;
+            color: var(--muted);
             font-size: 0.875rem;
         }
-
-        .highlight-star { color: var(--warning-color); font-weight: bold; }
     </style>
 </head>
 <body>
 
+<nav>
+    <div class="inner">
+        <span class="brand">&gt; wdt</span>
+        <a href="#whats-new">新機能</a>
+        <a href="#use-cases">用途</a>
+        <a href="#install">インストール</a>
+        <a href="#usage">使い方</a>
+        <a href="#options">オプション</a>
+        <a href="#ignore">除外設定</a>
+        <a href="https://github.com/monou-jp/whatdiditouch">GitHub</a>
+    </div>
+</nav>
+
 <div class="container">
-    <header>
-        <h1>wdt</h1>
-        <p class="tagline">What did I touch? - CLI tool for visualizing recent changes</p>
+    <header class="hero">
+        <div>
+            <h1>wdt</h1>
+            <p class="tagline">What did I touch?</p>
+            <p class="lead">最近変更したファイルを、ディレクトリ構造のままツリーでひと目で。<br>
+                「さっき何を触ったっけ？」に 1 コマンドで答える CLI ツールです。</p>
+            <div class="badges">
+                <span class="badge new">v0.2.0</span>
+                <span class="badge">Python 3.8+</span>
+                <span class="badge">依存ライブラリなし</span>
+                <span class="badge">Windows / macOS / Linux</span>
+                <span class="badge">BSD-3-Clause</span>
+            </div>
+            <div class="cta">
+                <a class="btn primary" href="#install">インストール</a>
+                <a class="btn" href="https://github.com/monou-jp/whatdiditouch">GitHub で見る</a>
+            </div>
+        </div>
+        <img class="shot" src="images/demo-tree.svg" width="564" height="404"
+             alt="wdt -g -t ascii -l -s 3h の実行結果。変更されたファイルがツリー形式でサイズ・更新時刻つきで表示されている">
     </header>
 
-    <section id="demo">
-        <div class="terminal">
-            <div class="output">
-                <span class="prompt">$</span> <span class="command">python wdt.py --since 2h --tree-style ascii</span><br>
-                whatdiditouch/<br>
-                ├── docs/<br>
-                │   └── index.html <span class="highlight-star">*</span><br>
-                ├── wdt.py <span class="highlight-star">*</span><br>
-                └── README.md<br>
-                <br>
-                <span class="prompt">$</span><span class="cursor"></span>
-            </div>
+    <section id="whats-new">
+        <h2>What's new in v0.2.0</h2>
+        <div class="whatsnew">
+            <strong>2026-12-23 リリース。</strong>新機能の追加と、不具合・セキュリティ上の問題の修正を行いました。
+            <ul>
+                <li><strong>期間指定の強化</strong> — <code>--until</code> で終了時刻を指定可能に。<code>2w</code>・<code>1h30m</code>・<code>yesterday</code>・<code>2026-12-01</code> などの形式にも対応。</li>
+                <li><strong>フラット出力</strong> — <code>-f / --flat</code> で変更ファイルのパスを 1 行ずつ出力。<code>xargs</code> などに渡せます。</li>
+                <li><strong>並び替え</strong> — <code>--sort mtime</code> で新しい順に表示。</li>
+                <li><strong>除外設定の改善</strong> — <code>.gitignore</code> 互換の文法（<code>!</code> 否定、<code>/</code> 始まり、<code>**</code>）、サブディレクトリの除外ファイル、<code>-e</code> による追加指定に対応。</li>
+                <li><strong>pip / pipx でインストール可能に</strong> — <code>wdt</code> コマンドとして使えます。</li>
+                <li><strong>安全性の向上</strong> — ファイル名に含まれる制御文字による端末操作の防止、シンボリックリンクのループ対策など。</li>
+            </ul>
+            <p style="margin:0.75rem 0 0">変更点の全一覧は <a href="https://github.com/monou-jp/whatdiditouch/blob/main/CHANGELOG.md">CHANGELOG</a> をご覧ください。</p>
         </div>
     </section>
 
-    <section id="about">
-        <h2>What is wdt?</h2>
-        <p>
-            <code>wdt</code> は、指定した期間内に変更されたファイルをツリー形式で表示するCLIツールです。
-        </p>
-        <p>
-            「さっきまで動いていたのに、何を変えたっけ？」「このプロジェクト、今日一日の成果をまとめたい」
-            そんな開発者の日常的な疑問に、シンプルなインターフェースで答えます。
-        </p>
-    </section>
-
-    <section id="features">
-        <h2>Features</h2>
-        <div class="feature-grid">
-            <div class="feature-card">
-                <h3>🕒 Flexible Time</h3>
-                <p><code>2h</code>, <code>1d</code>, <code>30m</code>, <code>today</code> など、人間が直感的に理解できる形式で期間を指定可能です。</p>
+    <section id="use-cases">
+        <h2>Use cases</h2>
+        <p><code>wdt</code> はファイルの更新時刻 (mtime) を見るため、Git 管理外のディレクトリでも、コミット前の作業中でも使えます。</p>
+        <div class="grid">
+            <div class="card">
+                <h3>☕ 作業の再開</h3>
+                <p>休憩明けや翌朝に <code>wdt -s yesterday</code>。昨日どこまで触ったかをすぐ思い出せます。</p>
             </div>
-            <div class="feature-card">
-                <h3>🌳 Visual Tree</h3>
-                <p>ファイルシステムを再帰的に走査し、ディレクトリ構造を保ったまま視覚的に変更箇所をハイライトします。</p>
+            <div class="card">
+                <h3>✅ コミット前の確認</h3>
+                <p><code>wdt -s 2h -g</code> で、意図しないファイルを触っていないかツリーでチェック。</p>
             </div>
-            <div class="feature-card">
-                <h3>🚫 Smart Ignore</h3>
-                <p><code>.wdtignore</code> ファイルを使用して、不要な <code>node_modules</code> や <code>.git</code> ディレクトリをスキップします。</p>
+            <div class="card">
+                <h3>📝 日報・作業記録</h3>
+                <p><code>wdt -s today -l</code> で今日の作業範囲を一覧に。<code>-u</code> で期間を区切って振り返りも。</p>
             </div>
-            <div class="feature-card">
-                <h3>📄 JSON Support</h3>
-                <p>結果を JSON 形式で出力できるため、他のツールやワークフローとの連携もスムーズです。</p>
+            <div class="card">
+                <h3>🔍 何が書き換わった？</h3>
+                <p>インストーラやビルド、ツールの実行後に <code>wdt -s 10m -i</code>。どの設定ファイルが変わったかを調査できます。</p>
+            </div>
+            <div class="card">
+                <h3>⚙️ スクリプト連携</h3>
+                <p><code>--flat</code> や <code>--json</code> で他のコマンドへ。直近の変更ファイルだけを lint・バックアップ・転送。</p>
+            </div>
+            <div class="card">
+                <h3>🗂️ Git 管理外のフォルダ</h3>
+                <p>ドキュメントや素材フォルダなど、バージョン管理していない場所の「最近の更新」も把握できます。</p>
             </div>
         </div>
-    </section>
-
-    <section id="usage">
-        <h2>Usage</h2>
-        <p>基本的な使い方は非常にシンプルです。</p>
-        <div class="terminal">
-            <span class="prompt">$</span> <span class="command">python wdt.py</span> <span class="output"># 過去24時間の変更を表示</span><br>
-            <span class="prompt">$</span> <span class="command">python wdt.py -s today</span> <span class="output"># 今日の変更を表示</span><br>
-            <span class="prompt">$</span> <span class="command">python wdt.py -s 1h -t ascii</span> <span class="output"># 1時間以内の変更をASCIIツリーで表示</span>
-        </div>
-
-        <table class="options-table">
-            <thead>
-                <tr>
-                    <th>Option</th>
-                    <th>Description</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td><code>-s, --since</code></td>
-                    <td>期間指定 (例: 2h, 1d, 30m, today)。デフォルトは 24h。</td>
-                </tr>
-                <tr>
-                    <td><code>-a, --show-all</code></td>
-                    <td>変更されていないファイルもツリーに含めて表示。</td>
-                </tr>
-                <tr>
-                    <td><code>-t, --tree-style</code></td>
-                    <td>ツリーのスタイル (simple, ascii)。</td>
-                </tr>
-                <tr>
-                    <td><code>-j, --json</code></td>
-                    <td>JSON 形式で出力。</td>
-                </tr>
-                <tr>
-                    <td><code>-i, --include-hidden</code></td>
-                    <td>隠しファイルを含める。</td>
-                </tr>
-            </tbody>
-        </table>
     </section>
 
     <section id="install">
         <h2>Installation</h2>
-        <p>Python 3.6以上がインストールされていれば、依存関係なしですぐに使用できます。</p>
-        <div class="terminal">
-            <span class="prompt">$</span> <span class="command">git clone https://github.com/monou-jp/whatdiditouch.git</span><br>
-            <span class="prompt">$</span> <span class="command">cd whatdiditouch</span><br>
-            <span class="prompt">$</span> <span class="command">alias wdt='python $(pwd)/wdt.py'</span>
+        <p>Python 3.8 以上が必要です。外部ライブラリには依存しません。</p>
+
+        <h3>pipx でインストール（推奨）</h3>
+        <div class="terminal"><span class="prompt">$</span> <span class="command">pipx install git+https://github.com/monou-jp/whatdiditouch.git</span>
+<span class="prompt">$</span> <span class="command">wdt --version</span>
+wdt 0.2.0</div>
+
+        <h3>pip でインストール</h3>
+        <div class="terminal"><span class="prompt">$</span> <span class="command">pip install git+https://github.com/monou-jp/whatdiditouch.git</span></div>
+
+        <h3>単一ファイルとして使う</h3>
+        <p><code>wdt.py</code> は 1 ファイルで完結しているので、コピーしてそのまま実行することもできます。</p>
+        <div class="terminal"><span class="prompt">$</span> <span class="command">git clone https://github.com/monou-jp/whatdiditouch.git</span>
+<span class="prompt">$</span> <span class="command">alias wdt="python $(pwd)/whatdiditouch/wdt.py"</span></div>
+    </section>
+
+    <section id="usage">
+        <h2>Usage</h2>
+        <div class="terminal"><span class="prompt">$</span> <span class="command">wdt [ディレクトリ] [オプション]</span>
+
+<span class="prompt">$</span> <span class="command">wdt</span>                       <span class="comment"># 過去 24 時間の変更</span>
+<span class="prompt">$</span> <span class="command">wdt -s today</span>              <span class="comment"># 今日 0:00 以降の変更</span>
+<span class="prompt">$</span> <span class="command">wdt -s 1h30m -t ascii</span>     <span class="comment"># 90 分以内の変更を罫線ツリーで</span>
+<span class="prompt">$</span> <span class="command">wdt -s yesterday -u today</span> <span class="comment"># 昨日 1 日分の変更</span>
+<span class="prompt">$</span> <span class="command">wdt ~/project -g -l</span>       <span class="comment"># .gitignore を考慮し、サイズ・時刻つき</span></div>
+
+        <div class="example">
+            <div class="text">
+                <h3>基本のツリー表示</h3>
+                <p>指定期間内に変更されたファイルだけを、ディレクトリ構造を保って表示します。変更ファイルには <code>*</code> が付き、最後に件数と期間のサマリーが出ます。</p>
+                <p><code>-g</code> を付けると <code>.gitignore</code> に書かれた <code>node_modules/</code> や <code>dist/</code> などのビルド成果物を除外できます。</p>
+            </div>
+            <img class="shot" src="images/demo-simple.svg" width="359" height="404" alt="wdt -g -s 3h の実行結果。変更ファイルのみのツリー">
+        </div>
+
+        <div class="example reverse">
+            <div class="text">
+                <h3>全体の中での位置を見る <code>-a</code></h3>
+                <p><code>--show-all</code> では変更されていないファイルも含めてツリーを表示し、変更箇所だけを色と <code>*</code> で強調します。プロジェクト全体のどこが動いているのかを把握するのに便利です。</p>
+            </div>
+            <img class="shot" src="images/demo-all.svg" width="359" height="504" alt="wdt -g -a -s 1h の実行結果。全ファイルを表示し、変更ファイルのみ強調">
+        </div>
+
+        <div class="example">
+            <div class="text">
+                <h3>パイプ向けのフラット出力 <code>-f</code> <span class="badge new">NEW</span></h3>
+                <p><code>--flat</code> は変更ファイルのパスを 1 行ずつ出力します。<code>--sort mtime</code> と組み合わせると新しい順になります。</p>
+                <div class="terminal"><span class="comment"># 直近 1 時間に変更した Python ファイルだけを lint</span>
+<span class="prompt">$</span> <span class="command">wdt -s 1h -f | grep '\.py$' | xargs ruff check</span>
+<span class="comment"># 今日変更したファイルを tar でバックアップ</span>
+<span class="prompt">$</span> <span class="command">wdt -s today -f -g | tar czf today.tgz -T -</span></div>
+            </div>
+            <img class="shot" src="images/demo-flat.svg" width="294" height="204" alt="wdt -g -f --sort mtime -s 1h の実行結果。変更ファイルのパスが新しい順に並ぶ">
+        </div>
+
+        <div class="example reverse">
+            <div class="text">
+                <h3>JSON 出力 <code>-j</code></h3>
+                <p><code>--json</code> はツリー構造を JSON で出力します。各ファイルには相対パス・サイズ・ISO 8601 形式の更新時刻が含まれます。<code>-f</code> と組み合わせるとフラットな配列になります。</p>
+                <div class="terminal"><span class="prompt">$</span> <span class="command">wdt -f -j | jq -r '.[] | "\(.mtime) \(.path)"'</span></div>
+            </div>
+            <img class="shot" src="images/demo-json.svg" width="376" height="344" alt="wdt -g -f -j -s 15m の実行結果。JSON 配列">
         </div>
     </section>
 
+    <section id="time">
+        <h2>Time format</h2>
+        <p><code>-s / --since</code>（開始）と <code>-u / --until</code>（終了）は同じ形式で指定できます。対象になるのは <code>since ≦ 更新時刻 &lt; until</code> のファイルです。</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>形式</th><th>例</th><th>意味</th></tr></thead>
+                <tbody>
+                <tr><td>相対時間</td><td><code>30s</code> <code>30m</code> <code>2h</code> <code>1d</code> <code>2w</code></td><td>現在からさかのぼった時刻 (秒・分・時・日・週)</td></tr>
+                <tr><td>組み合わせ <span class="badge new">NEW</span></td><td><code>1h30m</code> <code>1d12h</code></td><td>単位を組み合わせた相対時間</td></tr>
+                <tr><td>数値のみ</td><td><code>3</code></td><td>時間として扱う (<code>3h</code> と同じ)</td></tr>
+                <tr><td>キーワード</td><td><code>today</code> <code>yesterday</code> <code>now</code></td><td>今日 0:00 / 昨日 0:00 / 現在</td></tr>
+                <tr><td>日時 <span class="badge new">NEW</span></td><td><code>2026-12-01</code> <code>"2026-12-01 09:30"</code></td><td>ISO 8601 形式の日時 (タイムゾーン付きも可)</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="options">
+        <h2>Options</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>オプション</th><th>説明</th></tr></thead>
+                <tbody>
+                <tr><td><code>-s, --since</code></td><td>この時刻以降の変更を対象にする。デフォルトは <code>24h</code>。</td></tr>
+                <tr><td><code>-u, --until</code> <span class="badge new">NEW</span></td><td>この時刻より前の変更を対象にする。デフォルトは上限なし。</td></tr>
+                <tr><td><code>-t, --tree-style</code></td><td>ツリーのスタイル。<code>simple</code> (インデント) / <code>ascii</code> (罫線)。</td></tr>
+                <tr><td><code>-a, --show-all</code></td><td>変更されていないファイルもツリーに含めて表示。</td></tr>
+                <tr><td><code>-f, --flat</code> <span class="badge new">NEW</span></td><td>変更ファイルのパスを 1 行ずつ出力 (パイプ向け)。</td></tr>
+                <tr><td><code>-j, --json</code></td><td>JSON 形式で出力。</td></tr>
+                <tr><td><code>-l, --long</code></td><td>サイズ・更新時刻・経過時間を表示。</td></tr>
+                <tr><td><code>--sort</code> <span class="badge new">NEW</span></td><td>並び順。<code>name</code> (名前順, デフォルト) / <code>mtime</code> (新しい順)。</td></tr>
+                <tr><td><code>-i, --include-hidden</code></td><td>隠しファイル (<code>.</code> で始まるもの) を含める。</td></tr>
+                <tr><td><code>-g, --gitignore</code></td><td><code>.gitignore</code> も除外設定として読み込む。</td></tr>
+                <tr><td><code>-e, --exclude</code> <span class="badge new">NEW</span></td><td>除外パターンを追加 (<code>.gitignore</code> 形式, 複数指定可)。</td></tr>
+                <tr><td><code>--no-default-ignores</code> <span class="badge new">NEW</span></td><td>既定の除外 (<code>.git/</code>, <code>.hg/</code>, <code>.svn/</code>) を無効化。</td></tr>
+                <tr><td><code>-L, --follow-symlinks</code> <span class="badge new">NEW</span></td><td>シンボリックリンクのディレクトリもたどる (ループは自動検出)。</td></tr>
+                <tr><td><code>-y, --yes</code></td><td>ファイル数が多い場合の確認をスキップ。</td></tr>
+                <tr><td><code>--color</code> <span class="badge new">NEW</span></td><td>色付き出力。<code>auto</code> (端末のときのみ) / <code>always</code> / <code>never</code>。</td></tr>
+                <tr><td><code>--no-color</code></td><td>色付き出力を無効化 (<code>--color never</code> と同じ)。</td></tr>
+                <tr><td><code>-V, --version</code> <span class="badge new">NEW</span></td><td>バージョンを表示。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="note">環境変数 <code>NO_COLOR</code> が設定されている場合、<code>--color auto</code> では色が無効になります。走査したファイルが 10,000 件を超えると確認を求めます。パイプなど対話できない環境では中断されるので、<code>-y</code> を指定してください。</p>
+    </section>
+
+    <section id="ignore">
+        <h2>Ignore rules</h2>
+        <p>次の順に除外ルールを評価し、<strong>最後にマッチしたルール</strong>が適用されます (<code>.gitignore</code> と同じ考え方)。</p>
+        <ol>
+            <li>既定の除外: <code>.git/</code> <code>.hg/</code> <code>.svn/</code> (<code>--no-default-ignores</code> で無効化)</li>
+            <li>各ディレクトリの <code>.gitignore</code> (<code>-g</code> 指定時のみ)</li>
+            <li>各ディレクトリの <code>.wdtignore</code> (深い階層のファイルほど優先)</li>
+            <li>コマンドラインの <code>-e / --exclude</code></li>
+        </ol>
+        <p>また、<code>-i</code> を付けない限り <code>.</code> で始まるファイル・ディレクトリは表示されません。</p>
+        <p><code>.wdtignore</code> の例 (<code>#</code> で始まる行はコメント。行の途中からのコメントは書けません):</p>
+        <div class="terminal"><span class="comment"># 末尾 / はディレクトリのみにマッチ</span>
+node_modules/
+<span class="comment"># どの階層の .log にもマッチ</span>
+*.log
+<span class="comment"># 先頭 / はこのファイルのある場所からの相対パス</span>
+/build
+<span class="comment"># ** は任意の階層</span>
+docs/**/*.png
+<span class="comment"># ! で除外を取り消す</span>
+!important.log</div>
+        <p class="note">v0.2.0 から <code>*</code> はディレクトリ区切り (<code>/</code>) をまたがなくなりました (<code>.gitignore</code> と同じ挙動)。<code>src/*.log</code> は <code>src/a/b.log</code> にマッチしません。深い階層まで対象にするには <code>src/**/*.log</code> と書いてください。</p>
+    </section>
+
     <footer>
-        <p>&copy; 2026 monou-jp. Licensed under the <a href="LICENSE">BSD 3-Clause License</a>.</p>
-        <p><a href="https://github.com/monou-jp/whatdiditouch">Source Code on GitHub</a></p>
+        <p>&copy; 2026 monou-jp. Licensed under the <a href="https://github.com/monou-jp/whatdiditouch/blob/main/LICENSE">BSD 3-Clause License</a>.</p>
+        <p><a href="https://github.com/monou-jp/whatdiditouch">Source Code on GitHub</a> · <a href="https://github.com/monou-jp/whatdiditouch/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/monou-jp/whatdiditouch/issues">Issues</a></p>
     </footer>
 </div>
 

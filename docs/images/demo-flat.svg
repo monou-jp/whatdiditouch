@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="294" height="204" viewBox="0 0 294 204" role="img" aria-label="wdt --flat による変更ファイル一覧">
+<title>wdt --flat による変更ファイル一覧</title>
+<rect width="294" height="204" rx="10" fill="#161b22" stroke="#30363d"/>
+<circle cx="20" cy="18" r="6" fill="#ff5f56"/><circle cx="40" cy="18" r="6" fill="#ffbd2e"/><circle cx="60" cy="18" r="6" fill="#27c93f"/>
+<g font-family="SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace" font-size="14" xml:space="preserve" style="white-space:pre">
+<text x="22" y="52"><tspan fill="#58a6ff" font-weight="bold">$</tspan> <tspan fill="#3fb950">wdt -g -f --sort mtime -s 1h</tspan></text>
+<text y="72"><tspan x="22.0" textLength="205.0" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">src/components/Header.tsx</tspan></text>
+<text y="92"><tspan x="22.0" textLength="90.2" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">src/App.tsx</tspan></text>
+<text y="112"><tspan x="22.0" textLength="196.8" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">tests/LoginForm.test.tsx</tspan></text>
+<text y="132"><tspan x="22.0" textLength="229.6" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">src/components/LoginForm.tsx</tspan></text>
+<text y="152"><tspan x="22.0" textLength="139.4" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">src/api/client.ts</tspan></text>
+</g>
+</svg>
