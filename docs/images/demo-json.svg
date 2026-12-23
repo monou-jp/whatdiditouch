@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="376" height="344" viewBox="0 0 376 344" role="img" aria-label="wdt の JSON 出力">
+<title>wdt の JSON 出力</title>
+<rect width="376" height="344" rx="10" fill="#161b22" stroke="#30363d"/>
+<circle cx="20" cy="18" r="6" fill="#ff5f56"/><circle cx="40" cy="18" r="6" fill="#ffbd2e"/><circle cx="60" cy="18" r="6" fill="#27c93f"/>
+<g font-family="SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace" font-size="14" xml:space="preserve" style="white-space:pre">
+<text x="22" y="52"><tspan fill="#58a6ff" font-weight="bold">$</tspan> <tspan fill="#3fb950">wdt -g -f -j -s 15m</tspan></text>
+<text y="72"><tspan x="22.0" textLength="8.2" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">[</tspan></text>
+<text y="92"><tspan x="38.4" textLength="8.2" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">{</tspan></text>
+<text y="112"><tspan x="54.8" textLength="180.4" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">&quot;path&quot;: &quot;src/App.tsx&quot;,</tspan></text>
+<text y="132"><tspan x="54.8" textLength="106.6" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">&quot;size&quot;: 4200,</tspan></text>
+<text y="152"><tspan x="54.8" textLength="295.2" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">&quot;mtime&quot;: &quot;2026-12-23T12:04:07+09:00&quot;</tspan></text>
+<text y="172"><tspan x="38.4" textLength="16.4" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">},</tspan></text>
+<text y="192"><tspan x="38.4" textLength="8.2" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">{</tspan></text>
+<text y="212"><tspan x="54.8" textLength="295.2" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">&quot;path&quot;: &quot;src/components/Header.tsx&quot;,</tspan></text>
+<text y="232"><tspan x="54.8" textLength="106.6" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">&quot;size&quot;: 2100,</tspan></text>
+<text y="252"><tspan x="54.8" textLength="295.2" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">&quot;mtime&quot;: &quot;2026-12-23T12:09:07+09:00&quot;</tspan></text>
+<text y="272"><tspan x="38.4" textLength="8.2" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">}</tspan></text>
+<text y="292"><tspan x="22.0" textLength="8.2" lengthAdjust="spacingAndGlyphs" fill="#c9d1d9">]</tspan></text>
+</g>
+</svg>
