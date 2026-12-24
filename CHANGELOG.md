@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- CI で使う `actions/checkout` と `actions/setup-python` を v7 (Node.js 24) に更新しました。
+- CI の macOS ジョブを最新の Python のみに絞り、ジョブのタイムアウトと古い実行の自動キャンセルを追加しました。
+
 ## [0.2.0] - 2026-12-23
 
 ### Added
